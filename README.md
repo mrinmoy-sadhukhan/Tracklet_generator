@@ -1,5 +1,3 @@
-# REID_FINALE_KAGGLE: generate positive and negative pairs
-
 # Tracklet_Generator: generate positive and negative pairs
 
 ## Dataset, formats, and required files
