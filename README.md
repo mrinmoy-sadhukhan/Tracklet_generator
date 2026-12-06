@@ -1,6 +1,6 @@
 # REID_FINALE_KAGGLE: generate positive and negative pairs
 
-## 1. What to run now (your embeddings already exist)
+## 1. What to run now (If your embeddings already exist)
 
 Open the project in VS Code, open Terminal > New Terminal, and run these PowerShell commands:
 
