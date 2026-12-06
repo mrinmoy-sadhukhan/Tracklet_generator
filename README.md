@@ -4,6 +4,7 @@
 
 This pipeline uses **WILDTRACK**, a multi-camera pedestrian dataset. The supervised pair labels come from the ground-truth `personID` in its annotations. Camera views identify where each person was observed. The inspected embedded-tracklet file contains 169 identities across 7 cameras; these counts describe this prepared input, not necessarily every identity in the full raw dataset.
 
+
 ### Required files for the shortest route
 
 To generate positive and negative pairs now, you need only these existing project files, plus Python and NumPy:
@@ -41,12 +42,13 @@ C:\Users\Mrinmoy\Desktop\wildtrack with all details kaggle\Wildtrack
 ```
 
 A project-local alternative is `datasets/Wildtrack/sequence1/src`, provided it contains the same annotation and image layout. Raw videos, YOLO detections, `X.npy`, `y.npy`, and `best_gru_pairnet.pth` are not required for the direct ground-truth pair-generation route.
-## 1. What to run now (If your embeddings already exist)
+
+## 1. What to run now (your embeddings already exist)
 
 Open the project in VS Code, open Terminal > New Terminal, and run these PowerShell commands:
 
 ```powershell
-Set-Location 'C:\Users\Mrinmoy\Desktop\REID_FINALE_KAGGLE'
+Set-Location 'C:\Users\Mrinmoy\Desktop\Tracklet_Generator'
 python generate_identity_split_pairs.py --tracklets tracklets_with_embeddings.pkl --output-dir identity_split_pairs --train-ratio 0.8 --negative-ratio 1.0 --seed 42
 Get-Content .\identity_split_pairs\summary.json
 ```
@@ -107,7 +109,7 @@ Cell numbers here count every notebook cell from the top, including Markdown cel
 
    ```python
    import os
-   os.chdir(r"C:\Users\Mrinmoy\Desktop\REID_FINALE_KAGGLE")
+   os.chdir(r"C:\Users\Mrinmoy\Desktop\Tracklet_Generator")
    print(os.getcwd())
    ```
 
@@ -120,7 +122,7 @@ Cell numbers here count every notebook cell from the top, including Markdown cel
    Alternatively, use the project's annotation copy:
 
    ```python
-   ANN_DIR = r"C:\Users\Mrinmoy\Desktop\REID_FINALE_KAGGLE\datasets\Wildtrack\sequence1\src\annotations_positions"
+   ANN_DIR = r"C:\Users\Mrinmoy\Desktop\Tracklet_Generator\datasets\Wildtrack\sequence1\src\annotations_positions"
    ```
 
 3. Run cell 11, starting `tracklets = []`. It makes windows of 20 detections with stride 10 for each person/camera. Short histories are excluded. These are windows over available detections; the code does not enforce uninterrupted frame spacing. The `print(chunk)` line can be commented out to reduce output.
@@ -129,7 +131,7 @@ Cell numbers here count every notebook cell from the top, including Markdown cel
 
 5. Run cell 31, the large extraction cell starting with OpenCV/NumPy imports and `from torchreid.utils import FeatureExtractor`. Before running it:
 
-   - Set `ROOT` to the dataset root containing `Image_subsets/C1` through `C7`. The existing root is `C:\Users\Mrinmoy\Desktop\wildtrack with all details kaggle\Wildtrack`. The project-local alternative is `C:\Users\Mrinmoy\Desktop\REID_FINALE_KAGGLE\datasets\Wildtrack\sequence1\src`.
+   - Set `ROOT` to the dataset root containing `Image_subsets/C1` through `C7`. The existing root is `C:\Users\Mrinmoy\Desktop\wildtrack with all details kaggle\Wildtrack`. The project-local alternative is `C:\Users\Mrinmoy\Desktop\Tracklet_Generator\datasets\Wildtrack\sequence1\src`.
    - Use an environment with `numpy`, `opencv-python`, `tqdm`, PyTorch and Torchreid providing `torchreid.utils.FeatureExtractor`. Verify the existing environment with:
 
      ```powershell
