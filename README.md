@@ -1,6 +1,49 @@
 # REID_FINALE_KAGGLE: generate positive and negative pairs
 
-## 1. What to run now (your embeddings already exist)
+# Tracklet_Generator: generate positive and negative pairs
+
+## Dataset, formats, and required files
+
+This pipeline uses **WILDTRACK**, a multi-camera pedestrian dataset. The supervised pair labels come from the ground-truth `personID` in its annotations. Camera views identify where each person was observed. The inspected embedded-tracklet file contains 169 identities across 7 cameras; these counts describe this prepared input, not necessarily every identity in the full raw dataset.
+
+### Required files for the shortest route
+
+To generate positive and negative pairs now, you need only these existing project files, plus Python and NumPy:
+
+| File | Format | What it contains / why it is needed |
+| --- | --- | --- |
+| `generate_identity_split_pairs.py` | Python script (`.py`) | Splits person IDs, generates labeled pairs, checks them, and saves outputs |
+| `tracklets_with_embeddings.pkl` | Python pickle (`.pkl`) containing a list of dictionaries | Final tracklets; each has `pid`, `camera`, `tracklet_id`, frame metadata and NumPy arrays for embeddings, boxes, centers and frames |
+
+The pair generator directly uses `pid` and `camera` and stores positions into that list. It does not run a neural network or compute embeddings. It can also accept `wildtrack_gt_tracklets.pkl` with `--tracklets wildtrack_gt_tracklets.pkl` when you need metadata-only pairs, but those indices then refer to the raw list. For the embedding-based training workflow, use the default embedded-tracklet file and regenerate pairs whenever that list changes.
+
+### Required files when rebuilding from raw WILDTRACK data
+
+| Input or intermediate | Format and expected structure | Used by |
+| --- | --- | --- |
+| `annotations_positions/00000000.json`, etc. | JSON list of people per frame; each person has `personID` and `views`; view records contain `viewNum`, `xmin`, `ymin`, `xmax`, `ymax` | Notebook cell 9 reads annotations to build person/camera histories |
+| `Image_subsets/C1/00000000.png`, etc., through `C7` | PNG camera images; eight-digit original frame numbers | Notebook cell 31 reads frames and crops each annotated person |
+| `wildtrack_gt_tracklets.pkl` | Pickled list; each tracklet has `tracklet_id`, `pid`, `camera`, `start_frame`, `end_frame`, and `detections`; each detection has `frame`, `bbox`, and `center` | Written by cell 12 and read by cell 31 |
+| `osnet_x1_0_market1501.pth` | PyTorch model checkpoint for the configured OSNet extractor | Cell 31 extracts appearance embeddings; configure the actual checkpoint path |
+| `tracklets_with_embeddings.pkl` | Pickled final list with `embedding_seq`, `bbox_seq`, `center_seq`, and `frame_seq` arrays | Input to the final pair generator |
+
+The annotation camera index is zero-based (`viewNum`); cell 31 maps camera 0 to image folder `C1`, and so on. It uses the original JSON filename number to locate the matching PNG.
+
+The notebook's existing raw dataset root is:
+
+```text
+C:\Users\Mrinmoy\Desktop\wildtrack with all details kaggle\Wildtrack
+  annotations_positions/
+    00000000.json
+    ...
+  Image_subsets/
+    C1/00000000.png
+    ...
+    C7/00000000.png
+```
+
+A project-local alternative is `datasets/Wildtrack/sequence1/src`, provided it contains the same annotation and image layout. Raw videos, YOLO detections, `X.npy`, `y.npy`, and `best_gru_pairnet.pth` are not required for the direct ground-truth pair-generation route.
+## 1. What to run now (If your embeddings already exist)
 
 Open the project in VS Code, open Terminal > New Terminal, and run these PowerShell commands:
 
